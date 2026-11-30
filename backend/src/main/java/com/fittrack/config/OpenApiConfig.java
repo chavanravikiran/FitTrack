@@ -1,5 +1,7 @@
 package com.fittrack.config;
 
+
+import com.fittrack.dto.ApiResponse;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;

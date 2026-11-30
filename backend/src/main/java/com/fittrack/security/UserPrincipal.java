@@ -1,6 +1,6 @@
 package com.fittrack.security;
 
-import com.fittrack.user.entity.User;
+import com.fittrack.entity.User;
 import lombok.Getter;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;

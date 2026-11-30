@@ -32,7 +32,7 @@ Routes for later modules show a clearly labelled "coming in phase N" page. There
 ## Run locally
 
 ```bash
-# 1. Database: the dev profile uses the local PostgreSQL database "fittrack"
+# 1. Database: the local profile uses the local PostgreSQL database "fittrack"
 #    (localhost:5432, user postgres / password root). Create it once in pgAdmin.
 #    Alternative: `docker compose up -d postgres` and set DB_URL=jdbc:postgresql://localhost:5434/fittrack,
 #    DB_USERNAME=fittrack, DB_PASSWORD=fittrack.
@@ -47,14 +47,42 @@ npm install
 npm start
 ```
 
-`mvn spring-boot:run` always runs with the **dev** profile. It's passed as a CLI argument, so a machine-wide
-`SPRING_PROFILES_ACTIVE` won't override it. The dev profile:
-- uses a built-in dev JWT key and non-secure cookies (http://localhost)
-- connects to `jdbc:postgresql://localhost:5432/fittrack` as `postgres` / `root`
-- creates an admin account on first start from `ADMIN_EMAIL` / `ADMIN_PASSWORD` (dev defaults in `application-dev.yml`).
-  The bootstrap **only creates** a missing admin; it never changes an existing admin's password.
+## Profiles: local, dev, prod
+
+| | **local** (default) | **dev** | **prod** |
+|---|---|---|---|
+| Where | Your PC | Shared development / test server | Live production |
+| File | `application-local.yml` | `application-dev.yml` | `application-prod.yml` |
+| Database | `localhost:5432/fittrack`, `postgres` / `root` | `REPLACE_ME_DEV_DB_*` - fill in | `REPLACE_ME_PROD_DB_*` - fill in |
+| JWT key | Local key | Its own generated key | Its own generated key |
+| Frontend URL / CORS | `http://localhost:4200` | `https://REPLACE_ME_DEV_DOMAIN` - fill in | `https://REPLACE_ME_PROD_DOMAIN` - fill in |
+| Storage | S3 `fittrack-media-ravikiran-dev` (set `type: LOCAL` for offline) | S3 `fittrack-media-ravikiran-dev` | S3 `REPLACE_ME_PROD_BUCKET` - fill in |
+| AWS credentials | `~/.aws/credentials` | IAM role or `~/.aws/credentials` on the server | IAM role |
+| Cookies | Non-secure (no HTTPS on localhost) | Secure | Secure |
+| Swagger UI | On | On | Off |
+| Admin bootstrap | `admin@gmail.com` / `Admin@123` if missing | Off (set `app.admin.*` to enable) | Off |
+| Behind a proxy (`X-Forwarded-*`) | – | Yes | Yes |
+| Logging | `com.fittrack` DEBUG | DEBUG | INFO |
+
+**Choosing a profile:**
+- Nothing set → **local**. `mvn spring-boot:run` also uses local.
+- IDE: set the environment variable `SPRING_PROFILES_ACTIVE=dev` (or `prod`) in the run configuration.
+- Maven: `mvn spring-boot:run -Dspring-boot.run.profiles=dev`
+- Packaged jar: `java -jar fittrack-backend.jar --spring.profiles.active=prod`
+
+All values are written directly in the YAML files (no environment variables). Until every `REPLACE_ME_...`
+value is filled in, `dev` and `prod` refuse to start and list the keys to fix, for example:
+`Profile 'prod' is not configured yet. Replace the REPLACE_ME_... values in application-prod.yml for: spring.datasource.url, ...`
+
+**Security:** `application-dev.yml` and `application-prod.yml` contain real secrets (database passwords, JWT keys).
+Keep them out of any public repository. If you later prefer to keep secrets out of the files, any value can still be
+overridden at runtime with Spring's standard environment variables (e.g. `SPRING_DATASOURCE_PASSWORD`, `APP_JWT_SECRET`)
+without editing the YAML.
+
+Notes for **local**:
+- The admin bootstrap **only creates** a missing admin; it never changes an existing admin's password.
   Admins sign in straight to the **Admin panel** at `/admin`.
-- **logs password-reset emails to the console** instead of sending them. To see real emails, run
+- **Password-reset and verification emails are logged to the console** instead of sent. To see real emails, run
   `docker compose --profile mail up -d` and start the backend with `MAIL_ENABLED=true` (MailHog UI: http://localhost:8025).
 
 ### Ports already taken?
@@ -90,14 +118,14 @@ If Docker isn't running, they're skipped automatically.
 | Variable | Default | Notes |
 |---|---|---|
 | `DB_URL` / `DB_USERNAME` / `DB_PASSWORD` | `jdbc:postgresql://localhost:5434/fittrack`, `fittrack`, `fittrack` | |
-| `JWT_SECRET` | dev key in dev profile; **required** otherwise | Base64, ≥ 256 bits. `openssl rand -base64 48` |
+| `JWT_SECRET` | built-in key in the local profile; **required** in dev/prod | Base64, ≥ 256 bits. `openssl rand -base64 48` |
 | `JWT_ACCESS_TTL` / `JWT_REFRESH_TTL` | `PT15M` / `P7D` | ISO-8601 durations |
 | `COOKIE_SECURE` | `true` (`false` in dev) | Must be `true` behind HTTPS |
 | `FRONTEND_URL` | `http://localhost:4200` | Used in reset-password links |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:4200` | Only needed if the SPA is served from a different origin |
 | `STORAGE_ROOT` | `./data/uploads` | Profile photos (local disk; S3 adapter later) |
 | `MAIL_ENABLED`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | disabled | SMTP for reset emails |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | dev values in dev profile | Bootstraps the first admin if missing |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | local: admin@gmail.com / Admin@123 | Bootstraps the first admin if missing |
 
 ## REST API (Phases 1–2)
 

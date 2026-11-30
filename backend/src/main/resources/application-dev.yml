@@ -1,21 +1,38 @@
-# Local development profile. Never use these values in production.
+# Replace every REPLACE_ME_... value; the app refuses to start until you do.
+# This file contains secrets - don't commit it to a public repository.
 spring:
   datasource:
-    # Local PostgreSQL (pgAdmin) database "fittrack". Override with DB_URL / DB_USERNAME / DB_PASSWORD.
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/fittrack}
-    username: ${DB_USERNAME:postgres}
-    password: ${DB_PASSWORD:root}
+    url: jdbc:postgresql://REPLACE_ME_DEV_DB_HOST:5432/fittrack
+    username: REPLACE_ME_DEV_DB_USERNAME
+    password: REPLACE_ME_DEV_DB_PASSWORD
 
 app:
+  frontend-url: https://REPLACE_ME_DEV_DOMAIN
+  cors:
+    allowed-origins: https://REPLACE_ME_DEV_DOMAIN
   jwt:
-    # Dev-only key (random 384-bit). Production must supply its own JWT_SECRET.
-    secret: ${JWT_SECRET:tOCv8GcyxKTFpcoenkHLI2we2jhCQxr7WMwH2BXabq5hRe6yeJzNGAV85m3hblUy}
+    secret: vjWiQhDEE4Xd84MLh7cXLpWA6q6Deh/XyXuX7kyViCoD2CchrqylyyiYm57F6gY7
   cookie:
-    secure: ${COOKIE_SECURE:false}
+    secure: true
+  storage:
+    type: S3
+    s3:
+      bucket: fittrack-media-ravikiran-dev
+      region: eu-north-1
   admin:
-    email: ${ADMIN_EMAIL:admin@gmail.com}
-    password: ${ADMIN_PASSWORD:Admin@123}
+    email: ""
+    password: ""
+
+server:
+  forward-headers-strategy: native
+
+springdoc:
+  swagger-ui:
+    enabled: true
+  api-docs:
+    enabled: true
 
 logging:
   level:
+    root: INFO
     com.fittrack: DEBUG

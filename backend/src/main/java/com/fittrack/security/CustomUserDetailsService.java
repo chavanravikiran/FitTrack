@@ -1,6 +1,8 @@
 package com.fittrack.security;
 
-import com.fittrack.user.repository.UserRepository;
+
+import com.fittrack.entity.User;
+import com.fittrack.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
