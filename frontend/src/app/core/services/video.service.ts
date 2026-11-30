@@ -4,7 +4,7 @@ import { Observable, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { SKIP_ERROR_TOAST, SKIP_LOADING } from '../http/http-context';
 import { ApiResponse } from '../models/api.models';
-import { UploadTarget, Video, VideoCategory, VideoRequest } from '../models/video.models';
+import { UploadTarget, Video, VideoCategory, VideoPresenter, VideoRequest } from '../models/video.models';
 
 @Injectable({ providedIn: 'root' })
 export class VideoService {
@@ -12,7 +12,7 @@ export class VideoService {
 
   constructor(private readonly http: HttpClient) {}
 
-  library(filters: { category?: VideoCategory | null; muscle?: string | null; difficulty?: string | null; q?: string | null } = {}): Observable<Video[]> {
+  library(filters: { category?: VideoCategory | null; muscle?: string | null; difficulty?: string | null; q?: string | null; presenter?: VideoPresenter | null } = {}): Observable<Video[]> {
     const params: Record<string, string> = {};
     Object.entries(filters).forEach(([k, v]) => v && (params[k] = String(v)));
     return this.http.get<ApiResponse<Video[]>>(`${this.api}/videos`, { params }).pipe(map((r) => r.data));

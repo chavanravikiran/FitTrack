@@ -23,6 +23,7 @@ import com.fittrack.dto.VideoDtos.VideoDto;
 import com.fittrack.dto.VideoDtos.VideoRequest;
 import com.fittrack.entity.ExerciseVideo;
 import com.fittrack.entity.ExerciseVideo.Category;
+import com.fittrack.entity.ExerciseVideo.Presenter;
 import com.fittrack.entity.ExerciseVideo.Provider;
 import com.fittrack.repository.ExerciseVideoRepository;
 import lombok.RequiredArgsConstructor;
@@ -57,10 +58,11 @@ public class VideoServiceImpl implements VideoService {
     private final AppProperties props;
 
     @Transactional(readOnly = true)
-    public List<VideoDto> library(Category category, String muscle, Difficulty difficulty, String q) {
+    public List<VideoDto> library(Category category, String muscle, Difficulty difficulty, String q, Presenter presenter) {
         String query = StringUtils.hasText(q) ? q.trim().toLowerCase(Locale.ROOT) : null;
         return videoRepository.findActiveLibrary().stream()
                 .filter(v -> category == null || v.getCategory() == category)
+                .filter(v -> presenter == null || v.getPresenter() == presenter)
                 .filter(v -> !StringUtils.hasText(muscle) || (v.getMuscleGroup() != null && v.getMuscleGroup().getCode().equalsIgnoreCase(muscle)))
                 .filter(v -> difficulty == null || v.getDifficulty() == difficulty)
                 .filter(v -> query == null || v.getTitle().toLowerCase(Locale.ROOT).contains(query))
@@ -165,6 +167,7 @@ public class VideoServiceImpl implements VideoService {
         v.setDifficulty(req.difficulty());
         v.setInstructions(StringUtils.hasText(req.instructions()) ? req.instructions().trim() : null);
         v.setLicenseNote(StringUtils.hasText(req.licenseNote()) ? req.licenseNote().trim() : null);
+        v.setPresenter(req.presenter());
         v.setActive(req.active());
 
         Exercise ex = req.exerciseId() == null ? null : exerciseRepository.findById(req.exerciseId())
@@ -210,7 +213,7 @@ public class VideoServiceImpl implements VideoService {
                 v.getExercise() == null ? null : v.getExercise().getId(),
                 v.getExercise() == null ? null : v.getExercise().getName(),
                 equipment.stream().map(Equipment::getCode).filter(c -> !"NONE".equals(c)).sorted().collect(Collectors.toList()),
-                v.getInstructions(), v.getProvider(), playUrl != null, playUrl, thumb, v.getLicenseNote(), v.isActive());
+                v.getInstructions(), v.getProvider(), playUrl != null, playUrl, thumb, v.getLicenseNote(), v.getPresenter(), v.isActive());
     }
 
     private ExerciseVideo find(Long id) {

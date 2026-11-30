@@ -6,6 +6,7 @@ import com.fittrack.dto.ApiResponse;
 import com.fittrack.entity.Exercise.Difficulty;
 import com.fittrack.dto.VideoDtos.VideoDto;
 import com.fittrack.entity.ExerciseVideo.Category;
+import com.fittrack.entity.ExerciseVideo.Presenter;
 import com.fittrack.service.VideoService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -26,13 +27,14 @@ public class VideoController {
 
     private final VideoService videoService;
 
-    @Operation(summary = "Video library with filters (category, muscle group, difficulty, search)")
+    @Operation(summary = "Video library with filters (category, muscle group, difficulty, search, trainer)")
     @GetMapping
     public ApiResponse<List<VideoDto>> library(@RequestParam(required = false) Category category,
                                                @RequestParam(required = false) String muscle,
                                                @RequestParam(required = false) Difficulty difficulty,
-                                               @RequestParam(required = false) String q) {
-        return ApiResponse.ok(videoService.library(category, muscle, difficulty, q));
+                                               @RequestParam(required = false) String q,
+                                               @RequestParam(required = false) Presenter presenter) {
+        return ApiResponse.ok(videoService.library(category, muscle, difficulty, q, presenter));
     }
 
     @GetMapping("/{id}")

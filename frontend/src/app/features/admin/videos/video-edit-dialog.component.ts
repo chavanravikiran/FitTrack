@@ -3,7 +3,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { filter, finalize, switchMap, tap } from 'rxjs';
-import { Video, VideoCategory, VideoRequest } from '../../../core/models/video.models';
+import { Video, VideoCategory, VideoPresenter, VideoRequest } from '../../../core/models/video.models';
 import { ExerciseSummary } from '../../../core/models/workout.models';
 import { NotifyService } from '../../../core/services/notify.service';
 import { VideoService } from '../../../core/services/video.service';
@@ -51,6 +51,15 @@ import { VIDEO_CATEGORIES } from '../../../shared/constants/labels';
         <mat-form-field appearance="outline">
           <mat-label>Licence / credit (optional)</mat-label>
           <input matInput formControlName="licenseNote" maxlength="255" placeholder="e.g. Video by Coach X, used with permission" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Trainer in the video</mat-label>
+          <mat-select formControlName="presenter">
+            <mat-option [value]="null">Not specified</mat-option>
+            <mat-option value="FEMALE">Female trainer</mat-option>
+            <mat-option value="MALE">Male trainer</mat-option>
+          </mat-select>
+          <mat-hint>Lets users pick who demonstrates. The exercise itself is the same for everyone.</mat-hint>
         </mat-form-field>
         <mat-slide-toggle formControlName="active">Visible to users</mat-slide-toggle>
       </form>
@@ -102,6 +111,7 @@ export class VideoEditDialogComponent implements OnInit {
     videoUrl: this.fb.control<string | null>(this.video && this.video.provider !== 'SELF_HOSTED' ? this.video.playUrl ?? null : null),
     instructions: this.fb.control<string | null>(this.video?.instructions ?? null),
     licenseNote: this.fb.control<string | null>(this.video?.licenseNote ?? null),
+    presenter: this.fb.control<VideoPresenter | null>(this.video?.presenter ?? null),
     active: this.fb.nonNullable.control(this.video?.active ?? true),
   });
 
@@ -121,7 +131,7 @@ export class VideoEditDialogComponent implements OnInit {
     const req: VideoRequest = {
       title: v.title.trim(), category: v.category, difficulty: v.difficulty, exerciseId: v.exerciseId,
       muscleGroupCode: null, videoUrl: v.videoUrl?.trim() || null, instructions: v.instructions?.trim() || null,
-      licenseNote: v.licenseNote?.trim() || null, equipmentCodes: [], active: v.active,
+      licenseNote: v.licenseNote?.trim() || null, presenter: v.presenter, equipmentCodes: [], active: v.active,
     };
     this.busy = true;
     this.error = null;

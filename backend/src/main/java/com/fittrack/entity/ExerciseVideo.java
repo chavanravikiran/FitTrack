@@ -33,6 +33,12 @@ public class ExerciseVideo extends BaseEntity {
 
     public enum Provider { YOUTUBE, VIMEO, SELF_HOSTED }
 
+    /**
+     * Who demonstrates the exercise in the video. Purely a viewing preference: the exercises and workout
+     * plans are the same for everyone. {@code null} = not labelled.
+     */
+    public enum Presenter { MALE, FEMALE }
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "exercise_id")
     private Exercise exercise;
@@ -67,6 +73,10 @@ public class ExerciseVideo extends BaseEntity {
 
     @Column(name = "license_note", length = 255)
     private String licenseNote;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 10)
+    private Presenter presenter;
 
     @Column(nullable = false)
     private boolean active = true;

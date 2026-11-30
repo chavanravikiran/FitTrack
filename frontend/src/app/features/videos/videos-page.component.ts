@@ -3,10 +3,21 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
-import { Video, VideoCategory } from '../../core/models/video.models';
+import { Video, VideoCategory, VideoPresenter } from '../../core/models/video.models';
 import { VideoService } from '../../core/services/video.service';
 import { VIDEO_CATEGORIES } from '../../shared/constants/labels';
 import { VideoPlayerDialogComponent } from './video-player-dialog.component';
+
+const PRESENTER_KEY = 'ft.videos.presenter';
+
+function readPresenter(): VideoPresenter | null {
+  try {
+    const v = localStorage.getItem(PRESENTER_KEY);
+    return v === 'MALE' || v === 'FEMALE' ? v : null;
+  } catch {
+    return null;
+  }
+}
 
 @Component({
   selector: 'ft-videos-page',
@@ -36,6 +47,14 @@ import { VideoPlayerDialogComponent } from './video-player-dialog.component';
             <mat-option value="ADVANCED">Advanced</mat-option>
           </mat-select>
         </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Trainer</mat-label>
+          <mat-select [(value)]="presenter" (selectionChange)="setPresenter($event.value)">
+            <mat-option [value]="null">Any trainer</mat-option>
+            <mat-option value="FEMALE">Female trainer</mat-option>
+            <mat-option value="MALE">Male trainer</mat-option>
+          </mat-select>
+        </mat-form-field>
       </div>
     </div>
 
@@ -54,6 +73,9 @@ import { VideoPlayerDialogComponent } from './video-player-dialog.component';
             <div class="body">
               <strong>{{ v.title }}</strong>
               <span class="ft-muted small">{{ label(v.category) }} · {{ v.difficulty | titlecase }}{{ v.equipment.length ? ' · ' + gear(v) : '' }}</span>
+              @if (v.presenter) {
+                <span class="small trainer"><mat-icon aria-hidden="true">person</mat-icon>{{ v.presenter === 'FEMALE' ? 'Female' : 'Male' }} trainer</span>
+              }
               @if (!v.playable) { <span class="small guide">Step-by-step guide</span> }
             </div>
           </button>
@@ -78,6 +100,8 @@ import { VideoPlayerDialogComponent } from './video-player-dialog.component';
     .body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 4px; }
     .small { font: var(--mat-sys-body-small); }
     .guide { color: var(--mat-sys-tertiary); }
+    .trainer { display: inline-flex; align-items: center; gap: 4px; color: var(--mat-sys-on-surface-variant); }
+    .trainer mat-icon { font-size: 16px; width: 16px; height: 16px; }
   `,
 })
 export class VideosPageComponent implements OnInit {
@@ -87,6 +111,8 @@ export class VideosPageComponent implements OnInit {
   videos: Video[] | null = null;
   category: VideoCategory | null = null;
   difficulty: string | null = null;
+  /** Viewing preference only; remembered per browser. */
+  presenter: VideoPresenter | null = readPresenter();
   private pendingPlay?: number;
 
   @Input('category') set categoryInput(v: string | undefined) {
@@ -115,8 +141,20 @@ export class VideosPageComponent implements OnInit {
     this.load();
   }
 
+  setPresenter(p: VideoPresenter | null): void {
+    this.presenter = p ?? null;
+    try {
+      if (this.presenter) localStorage.setItem(PRESENTER_KEY, this.presenter);
+      else localStorage.removeItem(PRESENTER_KEY);
+    } catch {
+      /* storage unavailable - preference just isn't remembered */
+    }
+    this.load();
+  }
+
   load(): void {
-    this.videoService.library({ category: this.category, difficulty: this.difficulty, q: this.search.value.trim() || null })
+    this.videoService
+      .library({ category: this.category, difficulty: this.difficulty, q: this.search.value.trim() || null, presenter: this.presenter })
       .subscribe((v) => (this.videos = v));
   }
 

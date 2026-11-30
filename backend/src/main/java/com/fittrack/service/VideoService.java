@@ -20,6 +20,7 @@ import com.fittrack.dto.VideoDtos.VideoDto;
 import com.fittrack.dto.VideoDtos.VideoRequest;
 import com.fittrack.entity.ExerciseVideo;
 import com.fittrack.entity.ExerciseVideo.Category;
+import com.fittrack.entity.ExerciseVideo.Presenter;
 import com.fittrack.entity.ExerciseVideo.Provider;
 import com.fittrack.repository.ExerciseVideoRepository;
 import lombok.RequiredArgsConstructor;
@@ -43,7 +44,7 @@ import java.util.stream.Collectors;
  */
 public interface VideoService {
 
-    List<VideoDto> library(Category category, String muscle, Difficulty difficulty, String q);
+    List<VideoDto> library(Category category, String muscle, Difficulty difficulty, String q, Presenter presenter);
 
     VideoDto get(Long id);
 

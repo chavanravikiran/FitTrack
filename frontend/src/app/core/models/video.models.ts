@@ -2,6 +2,8 @@ import { Difficulty, MuscleGroup } from './workout.models';
 
 export type VideoCategory = 'CHEST' | 'BACK' | 'LEGS' | 'SHOULDERS' | 'ARMS' | 'ABS' | 'CARDIO' | 'WARM_UP' | 'STRETCHING';
 export type VideoProvider = 'YOUTUBE' | 'VIMEO' | 'SELF_HOSTED';
+/** Who demonstrates the exercise. A viewing preference only - workouts are the same for everyone. */
+export type VideoPresenter = 'MALE' | 'FEMALE';
 
 export interface Video {
   id: number;
@@ -18,6 +20,7 @@ export interface Video {
   playUrl?: string;
   thumbnailUrl?: string;
   licenseNote?: string;
+  presenter?: VideoPresenter;
   active: boolean;
 }
 
@@ -30,6 +33,7 @@ export interface VideoRequest {
   videoUrl: string | null;
   instructions: string | null;
   licenseNote: string | null;
+  presenter: VideoPresenter | null;
   equipmentCodes: string[];
   active: boolean;
 }

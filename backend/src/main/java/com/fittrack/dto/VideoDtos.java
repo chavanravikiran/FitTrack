@@ -3,6 +3,7 @@ package com.fittrack.dto;
 import com.fittrack.dto.ExerciseDtos.MuscleGroupDto;
 import com.fittrack.entity.Exercise.Difficulty;
 import com.fittrack.entity.ExerciseVideo.Category;
+import com.fittrack.entity.ExerciseVideo.Presenter;
 import com.fittrack.entity.ExerciseVideo.Provider;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -19,7 +20,7 @@ public final class VideoDtos {
     public record VideoDto(Long id, String title, Category category, Difficulty difficulty, MuscleGroupDto muscleGroup,
                            Long exerciseId, String exerciseName, List<String> equipment, String instructions,
                            Provider provider, boolean playable, String playUrl, String thumbnailUrl,
-                           String licenseNote, boolean active) {
+                           String licenseNote, Presenter presenter, boolean active) {
     }
 
     /**
@@ -35,6 +36,7 @@ public final class VideoDtos {
             @Size(max = 500) String videoUrl,
             @Size(max = 10_000) String instructions,
             @Size(max = 255) String licenseNote,
+            Presenter presenter,
             @Size(max = 13) List<@NotBlank String> equipmentCodes,
             boolean active) {
     }
