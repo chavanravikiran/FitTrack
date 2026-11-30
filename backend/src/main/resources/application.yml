@@ -88,9 +88,10 @@ app:
     trial-days: 7
     razorpay:
       # Test keys: https://dashboard.razorpay.com (Settings -> API Keys). Empty = online payments disabled.
-      key-id: ""
-      key-secret: ""
-      webhook-secret: ""
+      # Set via environment variables so keys never land in the repo.
+      key-id: ${RAZORPAY_KEY_ID:}
+      key-secret: ${RAZORPAY_KEY_SECRET:}
+      webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}
   rate-limit:
     enabled: true
     auth-requests: 10

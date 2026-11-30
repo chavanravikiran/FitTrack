@@ -204,8 +204,7 @@ public class VideoServiceImpl implements VideoService {
         if (StringUtils.hasText(v.getEmbedUrl())) {
             playUrl = v.getProvider() == Provider.SELF_HOSTED ? mediaUrls.catalogUrl(v.getEmbedUrl()) : v.getEmbedUrl();
         }
-        String thumb = StringUtils.hasText(v.getThumbnailUrl()) ? mediaUrls.catalogUrl(v.getThumbnailUrl())
-                : (v.getProvider() == Provider.YOUTUBE ? VideoLinks.youtubeThumbnail(v.getEmbedUrl()) : null);
+        String thumb = thumbnailUrl(v);
         Set<Equipment> equipment = !v.getEquipment().isEmpty() ? v.getEquipment()
                 : (v.getExercise() == null ? Set.of() : v.getExercise().getEquipment());
         return new VideoDto(v.getId(), v.getTitle(), v.getCategory(), v.getDifficulty(),
@@ -214,6 +213,23 @@ public class VideoServiceImpl implements VideoService {
                 v.getExercise() == null ? null : v.getExercise().getName(),
                 equipment.stream().map(Equipment::getCode).filter(c -> !"NONE".equals(c)).sorted().collect(Collectors.toList()),
                 v.getInstructions(), v.getProvider(), playUrl != null, playUrl, thumb, v.getLicenseNote(), v.getPresenter(), v.isActive());
+    }
+
+    /**
+     * {@code thumbnail_url} normally holds a storage key (uploaded thumbnail), but seed data stores absolute
+     * YouTube thumbnail URLs there - those are used as-is and must never be treated as S3 keys.
+     */
+    private String thumbnailUrl(ExerciseVideo v) {
+        String stored = v.getThumbnailUrl();
+        if (StringUtils.hasText(stored)) {
+            return isAbsoluteUrl(stored) ? stored : mediaUrls.catalogUrl(stored);
+        }
+        return v.getProvider() == Provider.YOUTUBE ? VideoLinks.youtubeThumbnail(v.getEmbedUrl()) : null;
+    }
+
+    private static boolean isAbsoluteUrl(String s) {
+        String lower = s.toLowerCase(Locale.ROOT);
+        return lower.startsWith("https://") || lower.startsWith("http://");
     }
 
     private ExerciseVideo find(Long id) {

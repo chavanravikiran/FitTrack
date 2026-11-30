@@ -150,10 +150,19 @@ class FeatureModulesIntegrationTest extends AbstractIntegrationTest {
         assertThat(sugg).isNotEmpty();
         sugg.forEach(s -> assertThat(s.at("/food/dietType").asText()).isIn("VEGAN", "VEGETARIAN"));
 
-        // Videos: seeded library with instructions
+        // Videos: seeded library with instructions; each warm-up has a female- and a male-trainer version
         call(get("/api/v1/videos").param("category", "WARM_UP"), token)
-                .andExpect(jsonPath("$.data.length()").value(3))
+                .andExpect(jsonPath("$.data.length()").value(6))
                 .andExpect(jsonPath("$.data[0].instructions").isString());
+        call(get("/api/v1/videos").param("category", "WARM_UP").param("presenter", "FEMALE"), token)
+                .andExpect(jsonPath("$.data.length()").value(3))
+                .andExpect(jsonPath("$.data[*].presenter").value(org.hamcrest.Matchers.everyItem(org.hamcrest.Matchers.is("FEMALE"))));
+        call(get("/api/v1/videos").param("category", "WARM_UP").param("presenter", "MALE"), token)
+                .andExpect(jsonPath("$.data.length()").value(3))
+                .andExpect(jsonPath("$.data[0].thumbnailUrl").value(org.hamcrest.Matchers.startsWith("https://i.ytimg.com/")));
+        // Seeded thumbnails are absolute YouTube URLs and must be returned as-is (never signed as S3 keys)
+        call(get("/api/v1/videos").param("category", "WARM_UP").param("presenter", "FEMALE"), token)
+                .andExpect(jsonPath("$.data[0].thumbnailUrl").value(org.hamcrest.Matchers.startsWith("https://i.ytimg.com/")));
 
         // Recommendations
         call(get("/api/v1/me/recommendations"), token)
