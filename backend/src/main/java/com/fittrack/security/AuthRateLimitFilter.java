@@ -1,7 +1,7 @@
 package com.fittrack.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fittrack.common.api.ApiResponse;
+import com.fittrack.dto.ApiResponse;
 import com.fittrack.config.AppProperties;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

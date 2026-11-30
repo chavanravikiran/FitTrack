@@ -213,43 +213,41 @@ Current weight lives in `weight_records` only (latest row) – not duplicated in
 
 ---
 
-## 5. Backend Package Structure (package-by-feature, layered inside)
+## 5. Backend Package Structure (package-by-layer)
 
 ```
 backend/
 ├─ pom.xml
 └─ src/main/java/com/fittrack/
    ├─ FitTrackApplication.java
-   ├─ config/            # OpenApiConfig, JpaAuditingConfig, SchedulerConfig, CorsProps, AppProperties
-   ├─ security/          # SecurityConfig, JwtService, JwtAuthFilter, CurrentUserService, UserPrincipal
-   ├─ common/
-   │  ├─ api/            # ApiResponse, PageResponse
-   │  ├─ entity/         # BaseEntity, UserOwnedEntity
-   │  ├─ exception/      # GlobalExceptionHandler + custom exceptions
-   │  ├─ validation/     # custom validators (@ValidTimeZone, @PastOrToday…)
-   │  └─ util/           # DateRange, TimeZoneUtil
-   ├─ auth/              # controller, service, dto, entity (RefreshToken, PasswordResetToken), repository
-   ├─ user/              # profile, photo upload, roles
-   ├─ assessment/        # fitness assessment + goals
-   ├─ recommendation/    # engine/, rules/, calculator/ (BMI, BMR, TDEE), dto
-   ├─ exercise/          # catalog + admin CRUD
-   ├─ workout/           # plans, sessions, PRs, progression
-   ├─ activity/          # steps
-   ├─ hydration/         # water entries, goals
-   ├─ body/              # weight, measurements, progress photos
-   ├─ nutrition/         # foods, meals
-   ├─ sleep/
-   ├─ reminder/          # reminders, scheduler job, notification dispatch
-   ├─ notification/      # channels: push/, email/, inapp/
-   ├─ dashboard/         # aggregation queries + insights
-   ├─ report/            # weekly summary, monthly PDF, CSV export
-   ├─ integration/health/# HealthDataProvider SPI + import endpoint
-   └─ storage/           # StorageService + LocalStorageService
-   (each feature: controller/ service/ repository/ entity/ dto/ mapper/)
+   ├─ config/        # AppProperties, OpenApiConfig, JpaAuditingConfig, SchedulerConfig, S3Config,
+   │                 #   S3StartupCheck, AdminBootstrap, RequiredSettingsCheck (dev/prod startup guard)
+   ├─ controller/    # REST controllers (Auth, Profile, Assessment, Billing, Admin, Workout, Activity,
+   │                 #   Nutrition, Video, Reminder, Recommendation, Media, ...)
+   ├─ service/       # service interfaces (AuthService, WorkoutPlanService, StorageService, EmailService, ...)
+   │  └─ impl/       # implementations (AuthServiceImpl, ..., S3StorageService, LocalStorageService,
+   │                 #   SmtpEmailService, LoggingEmailService)
+   ├─ repository/    # Spring Data JPA repositories
+   ├─ entity/        # JPA entities + enums (BaseEntity, User, WorkoutPlan, Subscription, ...)
+   ├─ dto/           # request/response records, ApiResponse, PageResponse, FitnessContext
+   ├─ mapper/        # MapStruct mappers + static mappers (WorkoutMapper, ExerciseMapper)
+   ├─ gateway/       # PaymentGateway + RazorpayGateway
+   ├─ scheduler/     # TokenCleanupJob, SubscriptionExpiryJob, ReminderDispatchJob
+   ├─ security/      # SecurityConfig, JwtService, JwtAuthFilter, AuthRateLimitFilter,
+   │                 #   RefreshCookieFactory, CurrentUserService, UserPrincipal
+   ├─ exception/     # GlobalExceptionHandler + custom exceptions
+   ├─ validation/    # custom validators
+   └─ util/          # pure helpers: BodyMetrics, TrainingRules, AgePolicy, ReminderSchedule,
+                     #   StorageKeys, ImageProcessor, VideoLinks, DayMask, ...
 src/main/resources/
-   ├─ application.yml, application-dev.yml, application-prod.yml
-   └─ db/migration/      # V1__identity.sql, V2__assessment.sql, ... R__seed_*.sql
+   ├─ application.yml, application-local.yml, application-dev.yml, application-prod.yml
+   └─ db/migration/  # V1 … V12
+src/test/java/com/fittrack/
+   ├─ integration/   # Testcontainers end-to-end tests (AbstractIntegrationTest + suites)
+   ├─ service/impl/  # service unit tests
+   ├─ gateway/, security/, util/
 ```
+Controllers depend only on service interfaces; implementations live in `service.impl`.
 
 ---
 

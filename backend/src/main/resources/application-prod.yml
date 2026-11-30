@@ -1,10 +1,43 @@
-# Production profile: every secret comes from the environment.
+# Replace every REPLACE_ME_... value; the app refuses to start until you do.
+# This file contains production secrets - keep it out of any shared or public repository.
+spring:
+  datasource:
+    url: jdbc:postgresql://fittrack.cp4isy8cw46m.ap-southeast-2.rds.amazonaws.com:5432/fittrack
+    username: postgres
+    password: FitTrack1234
+    hikari:
+      maximum-pool-size: 20
+
+app:
+  # Angular app hosted on S3 static website hosting (no trailing slash: browsers send the origin without one)
+  frontend-url: http://fittrack-angular.s3-website-ap-southeast-2.amazonaws.com
+  cors:
+    allowed-origins: http://fittrack-angular.s3-website-ap-southeast-2.amazonaws.com
+  jwt:
+    secret: fbRKsOjof5wDSBOvdekrYIwuXYcCRgFgyW7GqleiJEHktJAa68UwubuT/goXJFur
+  cookie:
+    # Must be false while the site is served over plain HTTP (browsers drop Secure cookies on http).
+    # Switch back to true once frontend and backend are on HTTPS.
+    secure: false
+  storage:
+    type: S3
+    s3:
+      bucket: fittrack-backend
+      region: ap-southeast-2
+  admin:
+    email: ""
+    password: ""
+
+server:
+  forward-headers-strategy: native
+
 springdoc:
   swagger-ui:
-    enabled: ${SWAGGER_ENABLED:false}
+    enabled: false
   api-docs:
-    enabled: ${SWAGGER_ENABLED:false}
+    enabled: false
 
 logging:
   level:
     root: INFO
+    com.fittrack: INFO

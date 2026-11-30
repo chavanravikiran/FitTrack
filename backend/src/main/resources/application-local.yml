@@ -1,0 +1,26 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/fittrack
+    username: postgres
+    password: root
+
+app:
+  frontend-url: http://localhost:4200
+  cors:
+    allowed-origins: http://localhost:4200
+  jwt:
+    secret: tOCv8GcyxKTFpcoenkHLI2we2jhCQxr7WMwH2BXabq5hRe6yeJzNGAV85m3hblUy
+  cookie:
+    secure: false
+  storage:
+    type: S3
+    s3:
+      bucket: fittrack-backend
+      region: ap-southeast-2
+  admin:
+    email: admin@gmail.com
+    password: Admin@123
+
+logging:
+  level:
+    com.fittrack: DEBUG

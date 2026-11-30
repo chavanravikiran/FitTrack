@@ -1,6 +1,6 @@
 package com.fittrack.security;
 
-import com.fittrack.common.exception.UnauthorizedException;
+import com.fittrack.exception.UnauthorizedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;

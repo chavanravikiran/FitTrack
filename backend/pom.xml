@@ -24,6 +24,8 @@
         <lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
         <springdoc.version>2.8.9</springdoc.version>
         <aws.sdk.version>2.59.7</aws.sdk.version>
+        <!-- Spring profile for `mvn spring-boot:run`; override with -Dspring-boot.run.profiles=dev|prod -->
+        <spring-boot.run.profiles>local</spring-boot.run.profiles>
     </properties>
 
     <dependencyManagement>
@@ -196,10 +198,10 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
-                    <!-- `mvn spring-boot:run` always uses the dev profile (passed as a CLI arg, so it wins over a
-                         machine-wide SPRING_PROFILES_ACTIVE). Override with -Dspring-boot.run.profiles=... -->
+                    <!-- `mvn spring-boot:run` uses the local profile by default.
+                         Choose another with: mvn spring-boot:run -Dspring-boot.run.profiles=dev -->
                     <profiles>
-                        <profile>dev</profile>
+                        <profile>${spring-boot.run.profiles}</profile>
                     </profiles>
                     <excludes>
                         <exclude>
